@@ -1,0 +1,18 @@
+BIZINTEL AI - Complete Windows edition, 30 December 2026
+
+Downloaded source from GitHub? Install Node.js 24 and run npm ci, then
+npm run build in this folder FIRST. See README.md for clone instructions.
+The separately packaged complete ZIP already includes the built out folder.
+
+1. Extract the entire ZIP into a new writable folder.
+2. Python 3.11 (64-bit) is required; it is already installed on this PC.
+3. Double-click Setup-BIZINTEL.cmd and wait for Setup complete.
+4. Double-click Start-BIZINTEL.cmd. Keep its window open.
+5. Open the printed address, usually http://localhost:3000/.
+6. Save your work, then press Ctrl+C to stop the server.
+
+Read SETUP-GUIDE.txt for full installation, source editing, rebuilding,
+troubleshooting, and personal-data transfer instructions.
+Node.js is only needed when editing/rebuilding the frontend.
+This ZIP includes the complete application, but excludes personal accounts,
+saved datasets, browser data and machine-specific dependencies.

@@ -1,0 +1,181 @@
+BIZINTEL AI - COMPLETE WINDOWS EDITION
+Release: 30 December 2026 | App version: 2.0.0
+
+This package includes Home, Data Studio, Dashboard, Forecasts and Reports,
+the editable source, the built website, backend, samples and tests.
+Forecasts includes Overview, Scenarios, Targets, Categories, Accuracy and Report
+sections with interactive charts and exports.
+
+You need Windows 10/11 (64-bit), a browser, Python 3.11 (64-bit), and internet
+for the first dependency installation. Node.js is NOT needed just to run it.
+Python and downloadable Python packages are not bundled in the ZIP.
+
+GITHUB SOURCE DOWNLOADS: the repository excludes the generated out folder.
+If you used GitHub Code > Download ZIP or git clone, first install Node.js 24,
+open Command Prompt in the project folder and run npm ci, then npm run build.
+After a successful build, follow the setup steps below. README.md has the
+complete clone commands. The separate complete Windows ZIP needs no rebuild.
+
+1. EXTRACT THE ENTIRE ZIP
+========================
+Right-click the ZIP > Extract All. Choose a NEW writable folder, for example:
+  C:\Users\ACER\Documents\Codex\codex data\BIZINTEL-Releases\2026-12-30
+Open the BIZINTEL-AI-Complete folder inside it. You should see Setup-BIZINTEL.cmd,
+Start-BIZINTEL.cmd, backend, app and out together.
+Do not launch from inside the compressed ZIP or copy only one launcher.
+Keep your existing C:\Users\ACER\BIZINTEL-AI folder until you verify this copy.
+
+2. CHECK / INSTALL PYTHON
+========================
+On your current PC, Python 3.11 is already installed: continue to step 3.
+On a different PC, install the Python install manager from:
+  https://www.python.org/downloads/windows/
+Open Command Prompt and run:
+  py install 3.11
+Then check:
+  py -3.11 --version
+It should print Python 3.11.x. Use the 64-bit Windows runtime.
+Official Windows instructions:
+  https://docs.python.org/3/using/windows.html
+If you already have Python 3.11, there is no need to reinstall it.
+
+3. RUN FIRST-TIME SETUP
+======================
+Double-click Setup-BIZINTEL.cmd. Keep the internet connected and wait for:
+  Setup complete. Double-click Start-BIZINTEL.cmd to open the website.
+Then press any key to close the setup window.
+This creates backend\venv and installs the pinned Python dependencies into it.
+It does not install Node.js or change your global Python packages.
+If installation fails, read the last error, fix it and run setup again.
+Start-BIZINTEL.cmd also runs setup automatically if its venv is missing.
+
+4. OPEN THE WEBSITE ON LOCALHOST
+===============================
+If the older copy is running, save/export your work and stop that server first.
+Double-click Start-BIZINTEL.cmd in the NEW extracted folder.
+Your browser should open. Usually the address is:
+  http://localhost:3000/
+Forecasts is usually:
+  http://localhost:3000/forecasts/
+Keep the black command window open while using the website.
+If port 3000 is occupied, the launcher tries 3001, then 8010, then a free port.
+Always use the exact address printed in that window; it belongs to this copy.
+The server is available only on this computer. No hosting or domain is required.
+Opening out\index.html directly does not replace starting the server.
+
+5. TRY THE COMPLETE VERSION
+==========================
+Open Data Studio from the top navigation and import a file from samples.
+Try BIZINTEL_Test_Sales.xlsx to explore the dashboard and data tools.
+Use Data Studio to inspect, clean and prepare the data; review changes before
+applying them. Open Dashboard, Forecasts or Reports from the navigation.
+In Forecasts, use a dataset with enough dated observations and a numeric measure.
+Choose dates, measure and category in the settings, then explore the six sections.
+Empty states are normal before importing data. Forecasts require enough history.
+Optional generative AI models and live business-software connections have their
+own setup; read CONNECTIONS.txt. They are not needed for ordinary charts,
+Data Studio, statistical forecasts, reports or Quick answers.
+
+6. STOP AND REOPEN
+=================
+Save/export your work. Click the server's command window and press Ctrl+C.
+If Windows asks 'Terminate batch job?', type Y and press Enter.
+Alternatively, double-click Stop-BIZINTEL.cmd from the same extracted folder.
+That helper stops servers started by run.py or launch_local.py in that folder.
+For development servers, use Ctrl+C in each development terminal instead.
+Next time, double-click Start-BIZINTEL.cmd. You do not need to repeat setup unless
+moving to another PC, recreating the environment or changing dependencies.
+Avoid starting multiple copies at once. localhost and 127.0.0.1, or different
+ports, have separate browser storage; keep using the same address for your work.
+
+7. OPEN AND EDIT THE FILES YOURSELF (OPTIONAL)
+===========================================
+In a code editor such as Visual Studio Code, choose File > Open Folder and
+select the extracted BIZINTEL-AI-Complete folder.
+Main files:
+  app\                      Pages, layout, controls and components
+  app\globals.css           Colours, spacing and responsive styles
+  app\forecast-explorer.tsx  Forecast sections and controls
+  app\forecast-charts.tsx    Interactive forecast charts
+  lib\                      Analysis, imports, state and report helpers
+  backend\                  Python APIs, accounts, imports and PDF exports
+  public\                   Images and browser libraries
+  out\                      Built site used by Start-BIZINTEL.cmd
+  samples\                  Practice files
+Do not edit out directly: rebuilding replaces it.
+
+To update the built website after editing source:
+A. Install Node.js 24 LTS, which this project uses, from:
+   https://nodejs.org/en/download
+   Select version 24 and the Windows installer. npm is included.
+B. Stop the BIZINTEL server. Open the extracted folder in File Explorer, click
+   its address bar, type cmd, and press Enter. This opens Command Prompt there.
+C. Run these commands, one at a time:
+   npm ci
+   npm run build
+D. Wait for a successful build, then double-click Start-BIZINTEL.cmd again.
+   Refresh your browser with Ctrl+F5.
+Run npm ci on first development setup or after package-lock.json changes.
+Python/backend edits need a restart; frontend edits need a rebuild.
+Use Start-BIZINTEL.cmd for the built app; npm start is not its launcher.
+
+For live editing with automatic frontend refresh:
+A. Stop the normal launcher to free port 3000.
+B. In Command Prompt at the project root, run:
+   backend\venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+C. Open a second Command Prompt at the same root and run:
+   npm ci
+   npm run dev
+D. Open the URL printed by Next.js, normally http://localhost:3000/.
+   Keep both terminals open. Press Ctrl+C in both when finished.
+   Run npm run build afterwards to update the normal launcher version.
+
+Optional verification commands, from the project root:
+  npm test
+  npm run build
+  backend\venv\Scripts\python.exe -m unittest discover -s tests -v
+
+8. KEEP YOUR PERSONAL WORK
+=========================
+This release ZIP is a clean application package. It does NOT contain existing
+accounts, saved business datasets, browser drafts, passwords, logs, Python venv,
+node_modules or downloaded optional AI weights.
+
+Before switching copies, use the app's workspace backup/export option to save
+open tables and history, then restore that backup in the new copy. CSV/PDF
+exports are useful outputs, but do not restore an entire workspace.
+For local accounts and server-saved reports, stop BOTH servers, then copy:
+  OLD-FOLDER\backend\private\workspace.sqlite3
+into:
+  NEW-FOLDER\backend\private\workspace.sqlite3
+Create the new private folder if needed. Do this before creating new accounts
+in the new copy. Replacing an existing database overwrites that copy's accounts
+and saved reports, so back it up first. Copying a database does not merge data.
+Browser drafts, model downloads and browser settings are not in that database.
+Keep personal backups private. For a full private backup, stop the server and
+copy the working folder; recreate backend\venv when moving to a different PC.
+
+TROUBLESHOOTING
+===============
+- Python not found: install Python 3.11, reopen Command Prompt and rerun setup.
+  The script checks py -3.11, python3.11, then python. For a custom install,
+  run these commands from Command Prompt in the project folder:
+    set "BIZINTEL_PYTHON=C:\path\to\Python311\python.exe"
+    Setup-BIZINTEL.cmd
+- No module named ...: rerun Setup-BIZINTEL.cmd and wait for success.
+- pip/network error: check internet, proxy or firewall settings and retry setup.
+  Do not ignore a failed installation or change pinned versions at random.
+- A moved/copied venv fails: close the app, rename backend\venv to venv-old,
+  then rerun setup. Leave backend\private unchanged.
+- Browser cannot connect: keep the server window open and use its printed
+  localhost address. If another app uses 3000, use the fallback address.
+- Old page appears: stop the old server, start this folder, use its printed URL
+  and press Ctrl+F5. Frontend source edits require npm run build first.
+- out folder missing: extract the entire ZIP, or rebuild with Node.js installed.
+- Commands appear at a >>> prompt: type exit(). Run commands in Command Prompt,
+  not inside the Python interactive shell.
+- PowerShell blocks npm.ps1: use Command Prompt, or npm.cmd instead of npm.
+- Changes disappear after refresh: save a report/workspace backup or enable
+  optional draft recovery. Importing alone does not guarantee persistence.
+
+See README.md, CHANGELOG.md, VALIDATION.md and CONNECTIONS.txt for more detail.

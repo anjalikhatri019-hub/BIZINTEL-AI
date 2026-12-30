@@ -1,0 +1,154 @@
+BIZINTEL AI   |   Connect accounting data, read scans and ask AI
+================================================================
+
+START ON WINDOWS
+
+Extract the complete ZIP into a new directory. Start-BIZINTEL.cmd opens the
+local dashboard. Use that tab for the easiest setup. For normal use there is
+no need to open VS Code or run any Node commands.
+
+If you want to use the private hosted dashboard with accounting software
+or Ollama on the same PC, keep the launcher open. Its terminal displays
+a temporary port and code separated by a dash. Open Connect software in
+the hosted site and paste that full value into Pairing code. Click Pair
+this tab. Use the code only on your own BIZINTEL site. Anyone who has the
+code could use the running connector on that PC. Do not send it in a chat.
+
+Hosted site
+https://bizintel-ai-studio.aquacarp2048.chatgpt.site
+
+Pairing works between the browser and the Windows app on the same computer.
+If your browser blocks local network access, use the local dashboard printed
+by the launcher. Never open Tally or Ollama ports to the public internet.
+When finished, close the browser and stop the launcher with Ctrl+C. A new
+launch generates a different pairing code. Refreshing a tab clears its
+pairing and unsaved datasets.
+
+The two editions have separate accounts and report stores. Connecting or
+previewing does not save a report. The bookmark saves a whole table to the
+account for the current edition. A hosted save transfers the table to hosted
+storage. Pairing codes and connection settings are excluded from reports.
+
+1. TALLYPRIME
+
+A. Open TallyPrime on the same computer and load your company.
+B. Open Exchange, then Data Synchronization. Set TallyPrime to act as
+   Server or Both if your administrator permits this. Note its HTTP port,
+   commonly 9000. It does not need ODBC for this connection.
+C. Open BIZINTEL AI and click Tally. Enter the exact loaded company name
+   if several companies are open. Choose the register, date range and port.
+D. Click Read and preview. Check the company, sample rows and signed totals.
+   Choose Open dashboard. Use the sliders icon to confirm the grouping.
+
+The app posts only a DayBook export request over XML to 127.0.0.1.
+It reads vouchers and does not post entries or edit ledgers. The company
+field can be blank to use the current company. The default register is
+Sales. Choose All vouchers for custom voucher types. The connector checks
+dates again after reading the response. It skips cancelled, optional and
+deleted entries. It reads party-ledger amounts or a direct amount field.
+The register view uses absolute amounts and keeps the signed figure in a
+separate column. The All vouchers view retains original signs. Do not treat
+the sum of mixed registers as revenue. Check returns and reversals
+separately. Blank amounts need review. The response limit is 20 MiB.
+Use a shorter period for large companies. Day Book variants without
+voucher records require a structured export.
+
+2. MARG ERP
+
+A. Ask your Marg administrator for your active API plan, company code
+   and the matching gateway. Use only your own authorized business codes.
+   If the account has no API access, CSV and Excel import remain available.
+B. Click Marg. Select Corporate for MargEDE reports, stock and transaction
+   tables. Select Mobile for MargMST2017 master records, then enter the
+   additional numeric Marg ID. Choose the gateway in the agreement.
+C. Choose Read and preview. The Windows app sends your company code
+   and, where needed, Marg ID over HTTPS to the chosen Marg gateway.
+   Select a table from the response. Check the business columns and choose
+   Open dashboard. Use Settings to set amount, date and category fields.
+
+Supported gateways are wservices.margcompusoft.com and
+corporate.margerp.com. These read endpoints request a full snapshot
+with Datetime blank and Index starting at zero. The app follows the
+returned page index until completion. Repeated cursors and incomplete
+pages with an index are rejected. Maximum 25 pages, 20 MiB per page
+and 40 MiB total. Some agreements require a different endpoint, private
+authentication or special response format. These must be verified with
+Marg. There is no direct database access or write-back. Marg may charge
+for API access, separate from BIZINTEL AI.
+
+REFRESH AND DISCONNECT
+
+Manual refresh is the default. On a connected dashboard you can select
+5, 15 or 30 minutes. Automatic refresh runs only while this dashboard is
+open and visible. Each refresh replaces the current register with a new
+snapshot. The selected Tally dates stay fixed. Data is never appended.
+If retrieval fails, the last successful data stays in view and automatic
+refresh stops. Check the error and retry. Save before cleaning or leaving.
+Cleaning and Disconnect end the connection for that dataset. Reopening
+a saved report loads its snapshot without reconnecting.
+
+3. SCANNED INVOICES AND OCR
+
+Choose Scan documents, then Try a sample scan. Click Upload & analyze.
+Once ready, choose Review invoice. Check against the supplied Scan.pdf.
+
+The sample has invoice number BI-2048, invoice date 15/12/2026 and total
+INR 1,770.00. Confirm the values and click Open verified invoice. The
+original lines stay in the dataset menu. The new table contains one
+corrected record. Save it with the bookmark or export a CSV.
+
+You can also upload PDF, JPG, PNG and WebP directly. English is the default.
+Choose Hindi or English + Hindi when needed. Selectable text is read first
+and pages without text are scanned automatically. A PDF with a partial
+text layer, such as a page number over a scanned bill, may need Scan every
+page. The maximums are 150 PDF pages, 30 OCR pages per file and 20 MiB
+per file. Use upright, high-contrast printed documents. Low-resolution
+images, handwriting, complex tables and translations of field labels may
+need manual correction. The confidence score cannot guarantee correctness.
+Review one invoice per document. OCR reads lines, not a complete item ledger.
+
+4. ASK BIZINTEL
+
+Select your table, choose filters and open Ask Bizintel. The browser
+can run a generative model locally. No AI subscription or API key is
+needed. You can choose any of these options.
+
+* Browser AI. On supported computers, Chrome can prepare its own on-device
+  language model. A first download may need several GB. Other supported
+  browsers can use the Qwen 2.5 0.5B option. Download & enable AI fetches
+  the official 491 MB GGUF model from Hugging Face. It checks the model
+  file before running it with WebAssembly. No questions are sent to the
+  model download host. Allow time for the first answer on slower CPUs.
+  If a network blocks the download, the direct model link lets you save
+  the file and choose Use downloaded .gguf. Only the specified model is
+  accepted. Your browser may keep a copy for this site. If storage is limited,
+  the next session may need a new download. Keep the GGUF file for reuse. Close the chat to release the loaded model.
+* Ollama. Use Setup-AI.cmd to open the official Windows installer if needed.
+  After installation, open Setup-AI.cmd again. Choose whether to download
+  Qwen 2.5 1.5B, or use a chat model you already have. This option needs
+  additional disk space. Keep Ollama running. Choose Ollama in Ask Bizintel,
+  then Find local models and select one. Local models use port 11434.
+  The Windows app excludes cloud-labelled and remote models.
+* Quick answers. Use built-in formulas for exact dashboard metrics without
+  a model or download. This is also a useful cross-check for AI answers.
+
+Try asking "What changed in revenue?", "What should I investigate next?"
+or "Which page shows the invoice total?" The AI receives calculated
+summaries of the current selection, including top labels, or selected
+lines of text for a document. Qwen in the browser uses the last exchange. Chrome AI
+and Ollama use up to two. Compare the answer with the dashboard facts
+shown below it. The number check only looks for unfamiliar figures.
+It cannot detect every error. It has no ability to update accounting records.
+Small models can invent numbers. Verify claims against the dashboard
+or original invoices before acting. Chat history is temporary.
+
+Official setup information
+
+https://help.tallysolutions.com/pre-requisites-for-integrations/
+https://margcompusoft.com/Package/Packages.aspx
+https://margcompusoft.com/api/CorporateAppSolution.html
+https://margcompusoft.com/api/MobileSolutions.html
+https://developer.chrome.com/docs/ai/prompt-api
+https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+https://ollama.com/download/windows
+
