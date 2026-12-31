@@ -7,11 +7,12 @@ from io import BytesIO, StringIO
 from zipfile import ZipFile
 
 import pandas as pd
+from . import settings
 
 TABLE_TYPES = {".csv", ".xlsx", ".xls"}
-MAX_ROWS = 100_000
+MAX_ROWS = settings.MAX_ROWS
 MAX_COLUMNS = 200
-MAX_CELLS = 2_000_000
+MAX_CELLS = settings.MAX_CELLS
 PREVIEW_ROWS = 5
 PREVIEW_COLUMNS = 12
 
@@ -22,8 +23,8 @@ class DataError(ValueError):
 
 def check_dimensions(rows, cols):
     if rows > MAX_ROWS or cols > MAX_COLUMNS or rows * cols > MAX_CELLS:
-        raise DataError("Split the table into smaller files. Limits are 100,000 rows, "
-                        "200 columns and 2 million cells per file.")
+        raise DataError(f"Split the table into smaller files. Limits are {MAX_ROWS:,} rows, "
+                        f"200 columns and {MAX_CELLS:,} cells per file.")
 
 
 def read_csv(contents):
@@ -52,8 +53,9 @@ def read_excel(contents, extension, sheet_name=None):
     # XLSX files are compressed. Check their expanded size before reading cells.
     if extension == ".xlsx":
         with ZipFile(BytesIO(contents)) as archive:
-            if sum(part.file_size for part in archive.infolist()) > 80 * 1024 * 1024:
-                raise DataError("This workbook expands beyond 80 MiB. Export one sheet as CSV.")
+            cap = 20 if settings.CLOUD else 80
+            if sum(part.file_size for part in archive.infolist()) > cap * 1024 * 1024:
+                raise DataError(f"This workbook expands beyond {cap} MiB. Export one sheet as CSV.")
         from openpyxl import load_workbook
 
         # Stream worksheet rows to avoid building an oversized table in pandas.

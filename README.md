@@ -1,4 +1,4 @@
-# BIZINTEL AI 2.0
+# BIZINTEL AI 2.1
 
 An analytics workspace with separate Home, Data Studio, Dashboard, Forecasts and Reports pages. Import business exports, inspect and prepare data, explore interactive charts, compare forecasts and export reports.
 
@@ -23,7 +23,9 @@ This project contains the editable Next.js and TypeScript website, the FastAPI b
 
 ## Repository and hosting
 
-This repository stores the application code. Publishing it to GitHub does not deploy the Python application or create a live website. The current server is configured for localhost and stores accounts and saved reports in a local SQLite database. Internet hosting requires cloud configuration and durable storage; uploading the static frontend alone does not provide the Python APIs.
+The project supports the local Windows edition and an invite-only cloud pilot on **Render Free + Supabase Free**. Follow **[DEPLOY-FREE.md](DEPLOY-FREE.md)** for account setup, deployment, limits and custom domains. The included Dockerfile builds the cloud interface and API; `render.yaml` selects a free service. Database credentials stay in Render environment settings.
+
+Publishing to GitHub does not itself deploy a live website. The Windows edition still uses local SQLite. Cloud mode requires persistent PostgreSQL and refuses to fall back to disposable disk storage. Uploading only the static frontend does not provide the Python APIs. Free providers impose idle and usage limits; this configuration is intended for a small pilot.
 
 Personal databases, credentials, browser drafts, logs, installed dependencies and temporary files are excluded. The files in `samples/` are practice datasets. Keep your own business files and backups outside the repository.
 

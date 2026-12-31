@@ -5,6 +5,7 @@ import { fmt, profile, type Sheet, type Snapshot, type ColumnFormat, type Config
 import { prepareColumns, displayCell, cleaningPreview, compareChanges, type CleanOptions } from "../lib/studio";
 import { ChangePreview, CombineData, DatasetNotes, Readiness, SaveSteps, SavedSteps, UnusualValues, useRecipes, type RecipeStore } from "./studio-tools";
 import { exportCSV } from "../lib/files";
+import { cloudBuild } from "../lib/deployment";
 import { Dialog, Records, Selector, type P } from "./panels";
 
 export type StudioTool = "clean" | "prepare" | "inspect";
@@ -25,7 +26,7 @@ export function EmptyStudio({ upload, connect, sample }: { upload: () => void; c
   return <section className="studio-empty" aria-label="Empty workspace">
     <span className="studio-empty-symbol"><FolderOpen /></span>
     <h2>Add your first dataset</h2>
-    <p>Bring in a spreadsheet or connect your business software. Your data will appear here.</p>
+    <p>{cloudBuild ? "Sign in and upload a spreadsheet or a business software export. Your data will appear here." : "Bring in a spreadsheet or connect your business software. Your data will appear here."}</p>
     <div className="actions wrap"><button className="btn primary" onClick={upload}><Upload /> Import data</button><button className="btn" onClick={connect}><Plug /> Connect a source</button></div>
     <button className="textlink studio-sample" onClick={sample}>Just exploring? Try sample data</button>
     <small>Excel · CSV · PDF · Images · More formats</small>

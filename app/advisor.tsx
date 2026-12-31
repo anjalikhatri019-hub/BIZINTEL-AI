@@ -18,6 +18,7 @@ import {
   modelSaved,
 } from "../lib/compact";
 import { localBuild } from "../lib/files";
+import { cloudBuild } from "../lib/deployment";
 import { measure, money, metricName, text } from "../lib/analytics";
 
 type Entry = {
@@ -419,7 +420,7 @@ export function Advisor(props: Base & PairProps) {
           ["quick", "Quick answers"],
           ["browser", "Browser AI"],
           ["ollama", "Ollama"],
-        ].map(([v, name]) => (
+        ].filter(([v]) => !cloudBuild || v !== "ollama").map(([v, name]) => (
           <button
             disabled={!!busy}
             key={v}

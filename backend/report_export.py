@@ -13,7 +13,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 router = APIRouter(prefix="/api")
 font = "Helvetica"
-font_file = Path("C:/Windows/Fonts/segoeui.ttf")
+font_file = next((p for p in (Path("C:/Windows/Fonts/segoeui.ttf"),
+                 Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")) if p.exists()), Path("/missing-font"))
 if font_file.exists():
     pdfmetrics.registerFont(TTFont("BizintelUI", str(font_file)))
     font = "BizintelUI"
@@ -58,7 +59,7 @@ def export_pdf(body: dict):
     buffer = BytesIO()
     def footer(canvas, doc):
         canvas.setFont(font, 8); canvas.setFillColor(colors.HexColor("#536179"))
-        canvas.drawString(40, 25, "BIZINTEL AI - local business report")
+        canvas.drawString(40, 25, "BIZINTEL AI - business report")
         canvas.drawRightString(A4[0] - 40, 25, str(doc.page))
     SimpleDocTemplate(buffer, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=45,
                       title="BIZINTEL AI business report", author="BIZINTEL AI").build(story, onFirstPage=footer, onLaterPages=footer)

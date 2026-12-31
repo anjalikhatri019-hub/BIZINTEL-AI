@@ -1,5 +1,6 @@
 import { localBuild, verify } from "./files";
 import type { Sheet } from "./analytics";
+import { cloudBuild } from "./deployment";
 
 export type Link = {
   kind: "tally" | "marg";
@@ -19,6 +20,7 @@ export async function device(
   params: object = {},
   signal?: AbortSignal,
 ) {
+  if (cloudBuild) throw Error("Live software connections are available in the Windows edition. Upload a register export here.");
   const address = localBuild ? { url: "", secret: "" } : parseKey(key);
   const ctrl = new AbortController();
   if (signal?.aborted) throw Error("Cancelled");

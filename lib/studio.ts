@@ -1,4 +1,5 @@
 import { empty, numeric, parseDay, clean, profile, analyse, predict, type Config, type Sheet, type ColumnFormat, type Cell } from "./analytics.ts";
+import { maxRows, maxCells } from "./deployment.ts";
 
 export function prepareColumns(sheet: Sheet, headers: string[], formats: ColumnFormat[]): Sheet {
   const names = headers.map(h => h.trim());
@@ -100,7 +101,7 @@ export function checkedRecipes(value: unknown): Recipe[] {
 }
 
 function enforceSize(rows: number, columns: number) {
-  if (rows > 100000 || columns > 200 || rows * columns > 2000000) throw Error("Combined data exceeds the limit of 100,000 rows, 200 columns or 2 million cells. Use smaller datasets.");
+  if (rows > maxRows || columns > 200 || rows * columns > maxCells) throw Error(`Combined data exceeds the limit of ${maxRows.toLocaleString()} rows, 200 columns or ${maxCells.toLocaleString()} cells. Use smaller datasets.`);
   if (!rows) throw Error("No matching records. Try keeping all records from the current dataset.");
 }
 export function combineSheets(left: Sheet, right: Sheet, mode: "append" | "left" | "inner", leftKey = 0, rightKey = 0) {

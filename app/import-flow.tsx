@@ -22,9 +22,9 @@ export function ImportFlow({ files, ready }: { files: File[]; ready: (items: Sna
           const ext = validate(file); let sheets: Preview[] = [];
           if (["xlsx", "xls", "csv"].includes(ext)) {
             const form = new FormData(); form.set("file", file);
-            const response = await fetch("/upload/inspect", { method: "POST", body: form, signal: ctrl.signal });
+            const response = await fetch("/upload/inspect", { method: "POST", headers: { "X-Bizintel": "1" }, body: form, signal: ctrl.signal });
             const data = await response.json();
-            if (!response.ok) throw Error(data.detail || "Could not inspect file");
+            if (!response.ok) throw Error(data.error || data.detail || "Could not inspect file");
             sheets = data.sheets.map((s: Preview) => ({ ...s, selected: !s.empty }));
           }
           next.push({ file, sheets });

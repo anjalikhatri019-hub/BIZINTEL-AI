@@ -1,5 +1,6 @@
 import { readDocument, type ScanOptions } from "./scan";
 import { type Sheet, type Row, type Cell, toCSV } from "./analytics";
+import { uploadMB, maxRows, maxCells } from "./deployment";
 export const localBuild = true;
 export const extensions = [
   "csv",
@@ -23,7 +24,7 @@ export function validate(f: File) {
   if (!f.name.includes(".") || !extensions.includes(ext))
     throw Error("Unsupported file. Try CSV, Excel, PDF, JSON, XML or SQLite.");
   if (!f.size) throw Error("The file is empty.");
-  if (f.size > 20 * 1024 * 1024) throw Error("Choose a file under 20 MB.");
+  if (f.size > uploadMB * 1024 * 1024) throw Error(`Choose a file under ${uploadMB} MB.`);
   return ext;
 }
 
@@ -39,11 +40,11 @@ export function verify(data: Sheet) {
     throw Error("No readable records found.");
   if (
     data.headers.length > 200 ||
-    data.rows.length > 100000 ||
-    data.rows.length * data.headers.length > 2000000
+    data.rows.length > maxRows ||
+    data.rows.length * data.headers.length > maxCells
   )
     throw Error(
-      "Split the data into smaller files. The limit is 100,000 records, 200 columns and 2 million cells.",
+      `Split the data into smaller files. The limit is ${maxRows.toLocaleString()} records, 200 columns and ${maxCells.toLocaleString()} cells.`,
     );
   if (
     !data.rows.every(
@@ -166,11 +167,12 @@ export async function parseFile(
     if (opts.selection) form.set("selection", JSON.stringify(opts.selection));
     const r = await fetch("/upload/process", {
       method: "POST",
+      headers: { "X-Bizintel": "1" },
       body: form,
       signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000),
     });
     const data: any = await r.json();
-    if (!r.ok) throw Error(data.detail || "Check the local FastAPI process.");
+    if (!r.ok) throw Error(data.error || data.detail || "The import service is unavailable. Please retry shortly.");
     if (data.warnings?.length) opts.warnings?.(data.warnings);
     if (data.tables?.length)
       return data.tables.map((v: Sheet & { tab: string }) => wrap(v, v.tab));

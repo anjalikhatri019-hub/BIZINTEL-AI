@@ -3,6 +3,7 @@ from io import BytesIO
 from itertools import islice
 from zipfile import ZipFile
 from .data_processor import DataError, display, normalise, read_csv
+from . import settings
 
 
 def inspect_workbook(contents, extension):
@@ -18,8 +19,9 @@ def inspect_workbook(contents, extension):
             return [preview("CSV", raw.itertuples(index=False, name=None))]
         if extension == ".xlsx":
             with ZipFile(BytesIO(contents)) as archive:
-                if sum(e.file_size for e in archive.infolist()) > 80 * 1024 * 1024:
-                    raise DataError("Workbook expands beyond 80 MiB. Export a smaller worksheet.")
+                cap = 20 if settings.CLOUD else 80
+                if sum(e.file_size for e in archive.infolist()) > cap * 1024 * 1024:
+                    raise DataError(f"Workbook expands beyond {cap} MiB. Export a smaller worksheet.")
             from openpyxl import load_workbook
             book = load_workbook(BytesIO(contents), read_only=True, data_only=True, keep_links=False)
             try:

@@ -6,6 +6,7 @@ import time
 from fastapi import HTTPException
 from .data_processor import DataError, profile_data
 from .workbooks import inspect_workbook
+from . import settings
 
 
 def calculate(action, contents, extension, selection, channel):
@@ -24,6 +25,9 @@ def calculate(action, contents, extension, selection, channel):
                     data = profile_data(contents, extension, None if extension == ".csv" else choice["name"] or None,
                                         choice.get("header", 1))
                     tables.extend(data["tables"])
+                    if settings.CLOUD and sum(len(t["rows"]) * len(t["headers"]) for t in tables) > settings.MAX_CELLS:
+                        channel.send({"error": "Select fewer worksheets. Combined imports are limited to 500,000 cells."})
+                        return
                 except DataError as exc:
                     warnings.append(choice["name"] + ": " + str(exc))
             if not tables:

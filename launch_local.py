@@ -11,7 +11,7 @@ def main():
         try:
             with urlopen(url + "/health", timeout=1) as response:
                 health = json.load(response)
-            if health.get("application") == "BIZINTEL AI" and health.get("status") == "healthy" and health.get("version") == "2.0.0":
+            if health.get("application") == "BIZINTEL AI" and health.get("status") == "healthy" and health.get("version") == "2.1.0":
                 print("BIZINTEL AI is already running at " + url)
                 if "--no-browser" not in sys.argv:
                     webbrowser.open(url)

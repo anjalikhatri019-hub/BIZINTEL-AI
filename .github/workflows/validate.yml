@@ -1,0 +1,51 @@
+name: Validate local and cloud editions
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: bizintel_test
+          POSTGRES_USER: bizintel
+          POSTGRES_PASSWORD: disposable-ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Test analysis and build local edition
+        run: |
+          npm test
+          npm run build
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements-cloud.txt
+      - name: Test local and hosted behavior with real PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql://bizintel:disposable-ci-password@127.0.0.1:5432/bizintel_test
+        run: python -m unittest discover -s tests -v
+      - name: Build deployable cloud image
+        run: docker build -t bizintel-cloud:test .

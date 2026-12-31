@@ -1,3 +1,10 @@
+# 2.1 — Free cloud pilot, 31 December 2026
+
+- Added a Render Free Docker blueprint and persistent Supabase/PostgreSQL account storage alongside local SQLite.
+- Added HTTPS account cookies, explicit hosted origins, invite-code registration, bounded cloud uploads, account/storage quotas and request admission limits.
+- Added cloud-specific signup, connector explanations and wake-up status. Existing local Windows behavior is retained.
+- Added deployment instructions and automated Linux/PostgreSQL/container verification.
+
 # BIZINTEL AI 2.0 release notes
 
 ## Visual Forecasts workspace

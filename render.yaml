@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bizintel-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: BIZINTEL_MODE
+        value: cloud
+      - key: DATABASE_URL
+        sync: false
+      - key: BIZINTEL_SIGNUP_CODE
+        generateValue: true

@@ -1,50 +1,33 @@
-"""Local-only accounts and reports. SQLite is stored outside the web root."""
+"""Accounts and reports backed by local SQLite or hosted PostgreSQL."""
 import hashlib
 import hmac
 import json
 import os
 import re
 import secrets
-import sqlite3
 import time
 import uuid
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
+from . import settings, storage
 
 router = APIRouter(prefix="/api")
 COOKIE = "bizintel_session"
 AGE = 7 * 24 * 60 * 60
-MAX_BYTES = 20 * 1024 * 1024
+MAX_BYTES = settings.DOCUMENT_BYTES
 DB = Path(os.environ.get("BIZINTEL_DB", Path(__file__).resolve().parent / "private" / "workspace.sqlite3"))
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS accounts (
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL,
-    salt BLOB NOT NULL, verifier BLOB NOT NULL);
-CREATE TABLE IF NOT EXISTS sessions (
-    digest BLOB PRIMARY KEY, owner TEXT REFERENCES accounts(id), expiry INTEGER);
-CREATE TABLE IF NOT EXISTS documents (
-    id TEXT PRIMARY KEY, owner TEXT REFERENCES accounts(id), name TEXT,
-    kind TEXT, created TEXT, nrows INTEGER, data TEXT);
-CREATE INDEX IF NOT EXISTS by_owner ON documents(owner,created);
-"""
-
-
-@contextmanager
 def connection():
-    DB.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DB, timeout=10)
-    db.row_factory = sqlite3.Row
-    try:
-        db.execute("PRAGMA foreign_keys=ON")
-        db.executescript(SCHEMA)
-        with db:
-            yield db
-    finally:
-        db.close()
+    return storage.connect(DB)
+
+
+def storage_limit(db, owner, incoming):
+    if settings.CLOUD and (db.usage(owner) + incoming > settings.ACCOUNT_BYTES
+                           or db.usage() + incoming > settings.SITE_BYTES):
+        return error("Saved storage is full. Export and remove older reports before saving more.", 409)
+    return None
 
 
 def reply(data, status=200):
@@ -80,13 +63,19 @@ def issue(request, db, owner):
     db.execute("INSERT INTO sessions VALUES(?,?,?)",
                (hashlib.sha256(session.encode()).digest(), owner, now+AGE))
     response = reply({"ok": True})
-    response.set_cookie(COOKIE, session, max_age=AGE, httponly=True, samesite="strict", path="/api")
+    response.set_cookie(COOKIE, session, max_age=AGE, httponly=True, samesite="strict",
+                        secure=settings.CLOUD, path="/api")
     return response
 
 
 @router.post("/login")
 @router.post("/signup")
 def sign(request: Request, body: dict):
+    signup = request.url.path.endswith("/signup")
+    if signup and settings.CLOUD:
+        code = body.get("invite", "")
+        if not isinstance(code, str) or not settings.SIGNUP_CODE or not hmac.compare_digest(code.encode(), settings.SIGNUP_CODE.encode()):
+            return error("Enter the access code provided by the website owner.", 403)
     email = str(body.get("email", "")).strip().casefold()
     password = body.get("password", "")
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 180:
@@ -94,7 +83,10 @@ def sign(request: Request, body: dict):
     if not isinstance(password, str) or not 10 <= len(password) <= 128:
         return error("Use 10 to 128 characters for your password.")
     with connection() as db:
-        if request.url.path.endswith("/signup"):
+        if signup:
+            db.lock_writes()
+            if settings.CLOUD and db.execute("SELECT count(*) AS total FROM accounts").fetchone()["total"] >= settings.MAX_ACCOUNTS:
+                return error("This pilot has reached its account limit. Contact the website owner.", 409)
             name = str(body.get("name", "")).strip()
             if not 1 <= len(name) <= 60:
                 return error("Enter your name.")
@@ -102,8 +94,8 @@ def sign(request: Request, body: dict):
             try:
                 db.execute("INSERT INTO accounts VALUES(?,?,?,?,?)",
                            (owner, name, email, salt, password_key(password, salt)))
-            except sqlite3.IntegrityError:
-                return error("This email is already registered on this computer. Sign in instead.", 409)
+            except storage.IntegrityConflict:
+                return error("This email is already registered. Sign in instead.", 409)
         else:
             row = db.execute("SELECT * FROM accounts WHERE email=?", (email,)).fetchone()
             key = password_key(password, row["salt"] if row else secrets.token_bytes(16))
@@ -118,7 +110,7 @@ def logout(request: Request):
     with connection() as db:
         db.execute("DELETE FROM sessions WHERE digest=?", (digest(request),))
     response = reply({"ok": True})
-    response.delete_cookie(COOKIE, path="/api")
+    response.delete_cookie(COOKIE, path="/api", secure=settings.CLOUD, httponly=True, samesite="strict")
     return response
 
 
@@ -142,6 +134,7 @@ def read(request: Request, id: str = ""):
 @router.post("/vault")
 def save(request: Request, body: dict):
     with connection() as db:
+        db.lock_writes()
         user = actor(request, db)
         if not user:
             return error("Please sign in again.", 401)
@@ -152,9 +145,11 @@ def save(request: Request, body: dict):
             return error("A name, settings and table are required.")
         heads, rows = table.get("headers"), table.get("rows")
         if (not isinstance(heads, list) or not 1 <= len(heads) <= 200
-                or not isinstance(rows, list) or not 1 <= len(rows) <= 100000
-                or len(rows)*len(heads) > 2000000
-                or any(not isinstance(row, list) or len(row) != len(heads) for row in rows)):
+                or not all(isinstance(h, str) and 0 < len(h) <= 160 for h in heads)
+                or not isinstance(rows, list) or not 1 <= len(rows) <= settings.MAX_ROWS
+                or len(rows)*len(heads) > settings.MAX_CELLS
+                or any(not isinstance(row, list) or len(row) != len(heads)
+                       or any(v is not None and not isinstance(v, (str, int, float, bool)) for v in row) for row in rows)):
             return error("Choose a valid, smaller table.")
         try:
             encoded = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
@@ -163,8 +158,11 @@ def save(request: Request, body: dict):
         if len(encoded.encode()) > MAX_BYTES:
             return error("Save a smaller table or export a CSV.", 413)
         owner = user["id"]
-        if db.execute("SELECT count(*) FROM documents WHERE owner=?", (owner,)).fetchone()[0] >= 150:
+        if db.execute("SELECT count(*) AS total FROM documents WHERE owner=?", (owner,)).fetchone()["total"] >= settings.MAX_DOCUMENTS:
             return error("Remove an older file before saving another one.", 409)
+        limited = storage_limit(db, owner, len(encoded.encode()))
+        if limited:
+            return limited
         doc_id = str(uuid.uuid4())
         db.execute("INSERT INTO documents VALUES(?,?,?,?,?,?,?)",
                    (doc_id, owner, name, kind, datetime.now(timezone.utc).isoformat(), len(rows), encoded))
@@ -192,8 +190,8 @@ def backup(request: Request):
         items = [json.loads(r["data"]) for r in db.execute(
             "SELECT data FROM documents WHERE owner=? ORDER BY created", (user["id"],))]
         payload = {"format": "bizintel-reports", "version": 1, "items": items}
-        if len(json.dumps(payload).encode()) > MAX_BYTES:
-            return error("This account exceeds the 20 MiB backup limit. Export individual reports instead.", 413)
+        if len(json.dumps(payload).encode()) > settings.BACKUP_BYTES:
+            return error("This account exceeds the backup size limit. Export individual reports instead.", 413)
         return reply(payload)
 
 
@@ -202,8 +200,8 @@ def restore(request: Request, body: dict):
     if body.get("format") != "bizintel-reports" or body.get("version") != 1:
         return error("Choose a BIZINTEL saved-reports backup.")
     items = body.get("items")
-    if not isinstance(items, list) or not 1 <= len(items) <= 150:
-        return error("The backup must contain 1 to 150 reports.")
+    if not isinstance(items, list) or not 1 <= len(items) <= settings.MAX_DOCUMENTS:
+        return error(f"The backup must contain 1 to {settings.MAX_DOCUMENTS} reports.")
     prepared = []
     for item in items:
         if not isinstance(item, dict):
@@ -216,8 +214,8 @@ def restore(request: Request, body: dict):
         heads, rows = sheet.get("headers"), sheet.get("rows")
         if (not isinstance(heads, list) or not 1 <= len(heads) <= 200
                 or not all(isinstance(h, str) and 0 < len(h) <= 160 for h in heads)
-                or not isinstance(rows, list) or not 1 <= len(rows) <= 100000
-                or len(rows) * len(heads) > 2000000
+                or not isinstance(rows, list) or not 1 <= len(rows) <= settings.MAX_ROWS
+                or len(rows) * len(heads) > settings.MAX_CELLS
                 or any(not isinstance(r, list) or len(r) != len(heads)
                        or any(v is not None and not isinstance(v, (str, int, float, bool)) for v in r) for r in rows)):
             return error("Invalid table in backup. No reports were restored.")
@@ -225,14 +223,20 @@ def restore(request: Request, body: dict):
             encoded = json.dumps(item, ensure_ascii=False, allow_nan=False)
         except ValueError:
             return error("Backup contains invalid numbers.")
+        if len(encoded.encode()) > MAX_BYTES:
+            return error("A report exceeds the saved-file limit. No reports were restored.", 413)
         prepared.append((name, kind, len(rows), encoded))
     with connection() as db:
+        db.lock_writes()
         user = actor(request, db)
         if not user:
             return error("Sign in to restore saved reports.", 401)
-        count = db.execute("SELECT count(*) FROM documents WHERE owner=?", (user["id"],)).fetchone()[0]
-        if count + len(prepared) > 150:
-            return error("Restoring would exceed 150 saved reports. No changes were made.", 409)
+        count = db.execute("SELECT count(*) AS total FROM documents WHERE owner=?", (user["id"],)).fetchone()["total"]
+        if count + len(prepared) > settings.MAX_DOCUMENTS:
+            return error(f"Restoring would exceed {settings.MAX_DOCUMENTS} saved reports. No changes were made.", 409)
+        limited = storage_limit(db, user["id"], sum(len(row[3].encode()) for row in prepared))
+        if limited:
+            return limited
         for name, kind, count, encoded in prepared:
             db.execute("INSERT INTO documents VALUES(?,?,?,?,?,?,?)", (str(uuid.uuid4()), user["id"], name,
                        kind, datetime.now(timezone.utc).isoformat(), count, encoded))

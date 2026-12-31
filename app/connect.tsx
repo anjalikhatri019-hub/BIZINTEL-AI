@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type Sheet, fmt, numeric, parseDay, stamp } from "../lib/analytics";
 import { localBuild } from "../lib/files";
+import { cloudBuild } from "../lib/deployment";
 import { invoiceFields } from "../lib/scan";
 import { device, readLink, type Link } from "../lib/device";
 import { Selector } from "./panels";
@@ -154,6 +155,7 @@ export function Connect({
       busy(false);
     }
   }
+  if (cloudBuild) return <div className="flow"><h3>Bring your business exports</h3><p>Export a register from Tally or Marg as Excel, CSV or XML, then upload it here. Direct connections to software on your computer are available in the Windows edition.</p><button className="btn primary" onClick={choose}><CloudUpload /> Choose a file</button></div>;
   return (
     <div className="flow connect">
       <div className="segments">

@@ -76,6 +76,7 @@ import { Advisor } from "./advisor";
 import { Connect, Sync, Review } from "./connect";
 import type { Link } from "../lib/device";
 import type { ScanOptions } from "../lib/scan";
+import { cloudBuild, uploadMB, maxRows, maxCells } from "../lib/deployment";
 import { Cable, ScanText } from "lucide-react";
 const sections = ["Dashboard", "Data Studio", "Forecasts", "Reports"];
 const workspacePaths = ["/dashboard/", "/data-studio/", "/forecasts/", "/reports/"];
@@ -277,10 +278,12 @@ export default function Workspace({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
   const choose = () => {
+    if (cloudBuild && !user) { setSignup(false); open("Sign in"); return; }
     flushSync(() => setModal(""));
     input.current?.click();
   };
   function selectFiles(list: FileList | null) {
+    if (cloudBuild && !user) { setSignup(false); open("Sign in"); return; }
     if (list?.length) {
       setForce(false);
       setFiles([...list]);
@@ -539,7 +542,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
                       </>
                     )}
                   </strong>
-                  <small>Excel, CSV, PDF &amp; images · 20 MB per file</small>
+                  <small>Excel, CSV, PDF &amp; images · {uploadMB} MB per file</small>
                 </button>
                 <div className="formats">
                   {sources.slice(0, 6).map(([name], i) => (
@@ -1018,8 +1021,8 @@ export default function Workspace({ children }: { children: ReactNode }) {
                 </div>
               ))}
               <p className="sub">
-                Up to 8 files at once, 20 MB per file. Each table can have up to
-                100,000 rows, 200 columns and 2 million cells.
+                Up to 8 files at once, {uploadMB} MB per file. Each table can have up to
+                {" "}{maxRows.toLocaleString()} rows, 200 columns and {maxCells.toLocaleString()} cells.
               </p>
               {goUpload}
             </div>
@@ -1061,7 +1064,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
                   <LockKeyhole /> 4. Save only what you need
                 </h3>
                 <p>
-                  {localBuild
+                  {cloudBuild ? "Spreadsheets are processed on this website's server. Other formats open in your browser. Saving sends the active table and settings to your account's cloud storage. Live Tally, Marg and Ollama connections are available in the Windows edition." : localBuild
                     ? "The local Python service reads Excel and CSV files. Other formats open in this browser. The Marg connector contacts the selected Marg API. Saved copies are stored in your local account database."
                     : "Your browser reads files here. Pairing allows this tab to request accounting data and local AI from your Windows app. Saving a dataset or report sends a copy of the full table to your account storage."}{" "}
                   Closing the page clears unsaved work. Use Export for a CSV or
@@ -1148,6 +1151,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
           {modal === "Sign in" && (
             <div className="flow">
               <p>Save your datasets and reopen reports across sessions.</p>
+              {cloudBuild && <p className="sub">Cloud pilot · saved files up to 2 MB each, 50 reports and 10 MB per account. New accounts need an access code from the website owner. No email verification or password reset is provided yet.</p>}
               {localBuild ? (
                 <form className="flow" onSubmit={auth}>
                   {signup && (
@@ -1185,8 +1189,9 @@ export default function Workspace({ children }: { children: ReactNode }) {
                       }
                     />
                   </label>
+                  {signup && cloudBuild && <label className="field">Access code<input name="invite" type="password" required autoComplete="off" maxLength={256} placeholder="Provided by the website owner" /></label>}
                   <button className="btn primary" disabled={!!busy}>
-                    {signup ? "Create local account" : "Sign in"}
+                    {signup ? (cloudBuild ? "Create account" : "Create local account") : "Sign in"}
                   </button>
                   <button
                     className="how"
@@ -1198,7 +1203,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
                   >
                     {signup
                       ? "Already registered? Sign in"
-                      : "New here? Create a local account"}
+                      : cloudBuild ? "New here? Create an account" : "New here? Create a local account"}
                   </button>
                 </form>
               ) : status === "error" ? (
