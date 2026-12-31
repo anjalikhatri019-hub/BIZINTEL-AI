@@ -23,6 +23,10 @@ This project contains the editable Next.js and TypeScript website, the FastAPI b
 
 ## Repository and hosting
 
+For a Netlify frontend with the existing Render API and Supabase database, follow
+**[DEPLOY-NETLIFY.md](DEPLOY-NETLIFY.md)**. Netlify reads `netlify.toml`; set its
+`BIZINTEL_API_ORIGIN` build variable to the public Render service address first.
+
 The project supports the local Windows edition and an invite-only cloud pilot on **Render Free + Supabase Free**. Follow **[DEPLOY-FREE.md](DEPLOY-FREE.md)** for account setup, deployment, limits and custom domains. The included Dockerfile builds the cloud interface and API; `render.yaml` selects a free service. Database credentials stay in Render environment settings.
 
 Publishing to GitHub does not itself deploy a live website. The Windows edition still uses local SQLite. Cloud mode requires persistent PostgreSQL and refuses to fall back to disposable disk storage. Uploading only the static frontend does not provide the Python APIs. Free providers impose idle and usage limits; this configuration is intended for a small pilot.

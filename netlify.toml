@@ -1,0 +1,21 @@
+[build]
+  command = "node scripts/build-netlify.mjs"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_PUBLIC_BIZINTEL_MODE = "cloud"
+  NEXT_TELEMETRY_DISABLED = "1"
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

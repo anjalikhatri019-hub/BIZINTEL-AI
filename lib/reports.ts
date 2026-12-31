@@ -1,6 +1,7 @@
 import { analyse, initial, profile, predict, metricName, type WorkspaceDoc, type Snapshot, type Config, type Sheet, type Cell } from "./analytics";
 import { verify } from "./files";
 import { scenarioRows } from "./forecast-view";
+import { serviceFetch } from "./service";
 export function download(name: string, content: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a"); a.href = url; a.download = name; a.click();
@@ -77,8 +78,8 @@ export async function exportExcel(sheet: Sheet, config: Config) {
 }
 export async function exportPDF(sheet: Sheet, config: Config) {
   const { Summary, Forecast, Quality, Scenarios, Accuracy } = reportTables(sheet, config);
-  const response = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json", "X-Bizintel": "1" },
-    body: JSON.stringify({ tables: { Summary, Forecast, Scenarios, Accuracy, Quality } }), signal: AbortSignal.timeout(30000) });
+  const response = await serviceFetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json", "X-Bizintel": "1" },
+    body: JSON.stringify({ tables: { Summary, Forecast, Scenarios, Accuracy, Quality } }) }, undefined, 30000);
   if (!response.ok) { const data = await response.json(); throw Error(data.detail || data.error || "PDF export failed"); }
   const url = URL.createObjectURL(await response.blob()), a = document.createElement("a");
   a.href = url; a.download = "BIZINTEL-report.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

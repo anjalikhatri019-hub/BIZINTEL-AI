@@ -224,6 +224,9 @@ async def local_api(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     if settings.CLOUD:
+        if path.startswith(("/api/", "/upload")) or path == "/health":
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["Netlify-CDN-Cache-Control"] = "no-store"
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
         response.headers["X-Frame-Options"] = "DENY"
     return response

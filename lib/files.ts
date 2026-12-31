@@ -1,6 +1,7 @@
 import { readDocument, type ScanOptions } from "./scan";
 import { type Sheet, type Row, type Cell, toCSV } from "./analytics";
 import { uploadMB, maxRows, maxCells } from "./deployment";
+import { serviceFetch } from "./service";
 export const localBuild = true;
 export const extensions = [
   "csv",
@@ -165,12 +166,12 @@ export async function parseFile(
     const form = new FormData();
     form.set("file", file);
     if (opts.selection) form.set("selection", JSON.stringify(opts.selection));
-    const r = await fetch("/upload/process", {
+    const r = await serviceFetch("/upload/process", {
       method: "POST",
       headers: { "X-Bizintel": "1" },
       body: form,
-      signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000),
-    });
+      signal: opts.signal,
+    }, opts.progress);
     const data: any = await r.json();
     if (!r.ok) throw Error(data.error || data.detail || "The import service is unavailable. Please retry shortly.");
     if (data.warnings?.length) opts.warnings?.(data.warnings);
@@ -224,7 +225,7 @@ export function exportCSV(s: Sheet, rows = s.rows) {
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }
 export async function api(path: string, opts: RequestInit = {}) {
-  const r = await fetch(path, {
+  const r = await serviceFetch(path, {
     ...opts,
     cache: "no-store",
     headers: { "X-Bizintel": "1", ...opts.headers },

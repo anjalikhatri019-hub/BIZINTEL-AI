@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types tests/analytics.mjs && node --experimental-strip-types tests/improvements.mjs && node --experimental-strip-types tests/studio.mjs && node --experimental-strip-types tests/forecast-view.mjs"
+    "test": "node --experimental-strip-types tests/analytics.mjs && node --experimental-strip-types tests/improvements.mjs && node --experimental-strip-types tests/studio.mjs && node --experimental-strip-types tests/forecast-view.mjs && node --experimental-strip-types tests/netlify.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",

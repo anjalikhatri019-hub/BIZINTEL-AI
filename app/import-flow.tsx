@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { initial, profile, type Snapshot } from "../lib/analytics";
 import { parseFile, validate } from "../lib/files";
+import { serviceFetch } from "../lib/service";
 import { Mapping } from "./panels";
 type Preview = { name: string; header: number; empty: boolean; preview: (string | null)[][]; selected?: boolean };
 type Item = { file: File; sheets: Preview[]; error?: string };
@@ -22,7 +23,7 @@ export function ImportFlow({ files, ready }: { files: File[]; ready: (items: Sna
           const ext = validate(file); let sheets: Preview[] = [];
           if (["xlsx", "xls", "csv"].includes(ext)) {
             const form = new FormData(); form.set("file", file);
-            const response = await fetch("/upload/inspect", { method: "POST", headers: { "X-Bizintel": "1" }, body: form, signal: ctrl.signal });
+            const response = await serviceFetch("/upload/inspect", { method: "POST", headers: { "X-Bizintel": "1" }, body: form, signal: ctrl.signal }, setBusy);
             const data = await response.json();
             if (!response.ok) throw Error(data.error || data.detail || "Could not inspect file");
             sheets = data.sheets.map((s: Preview) => ({ ...s, selected: !s.empty }));

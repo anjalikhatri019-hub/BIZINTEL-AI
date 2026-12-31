@@ -49,3 +49,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build deployable cloud image
         run: docker build -t bizintel-cloud:test .
+      - name: Validate Netlify export and proxy configuration
+        env:
+          # Synthetic URL for build validation only; nothing is deployed here.
+          BIZINTEL_API_ORIGIN: https://ci-only-placeholder.onrender.com
+        run: |
+          node scripts/build-netlify.mjs
+          test -s out/_redirects
+          test -s out/data-studio/index.html
+          test -s out/forecasts/index.html

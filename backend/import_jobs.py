@@ -52,7 +52,7 @@ async def run_job(request, action, contents, extension, selection=""):
         while True:
             if await request.is_disconnected():
                 raise HTTPException(499, "Import cancelled.")
-            if time.monotonic() - started > 60:
+            if time.monotonic() - started > (20 if settings.CLOUD else 60):
                 raise HTTPException(408, "Import timed out. Try a smaller worksheet.")
             if reader.poll():
                 data = await asyncio.to_thread(reader.recv)

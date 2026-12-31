@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { text, type Sheet, type Config } from "../lib/analytics";
 import { cloudBuild } from "../lib/deployment";
+import { serviceHealth } from "../lib/service";
 export function Filters({ sheet, config, change }: { sheet: Sheet; config: Config; change: (c: Config) => void }) {
   const [column, setColumn] = useState(0), [value, setValue] = useState("");
   const values = useMemo(() => [...new Set(sheet.rows.map(r => text(r[column])))].sort().slice(0, 500), [sheet, column]);
@@ -21,9 +22,8 @@ export function ServiceStatus() {
   async function check() {
     set(cloudBuild ? "Connecting · the free server may need a minute to wake up" : "Checking local server");
     try {
-      const response = await fetch("/health", { signal: AbortSignal.timeout(cloudBuild ? 75000 : 5000) });
-      const data = await response.json();
-      set(response.ok && data.application === "BIZINTEL AI" ? (cloudBuild ? "Cloud server online · v" : "Local server online · v") + (data.version || "1") : "Unexpected server response");
+      const data = await serviceHealth();
+      set((cloudBuild ? "Cloud server online · v" : "Local server online · v") + (data.version || "1"));
     } catch { set(cloudBuild ? "Server is waking up or unavailable · retry shortly" : "Server offline · run Start-BIZINTEL.cmd, then retry"); }
   }
   useEffect(() => { void check(); if (cloudBuild) return; const timer = setInterval(() => void check(), 60000); return () => clearInterval(timer); }, []);

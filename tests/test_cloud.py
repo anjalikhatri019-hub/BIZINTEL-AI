@@ -62,7 +62,14 @@ class CloudBehavior(unittest.TestCase):
         self.assertIn("Secure", response.headers["set-cookie"])
         self.assertIn("HttpOnly", response.headers["set-cookie"])
         self.assertIn("SameSite=strict", response.headers["set-cookie"])
+        self.assertTrue(any(cookie.path == "/" for cookie in self.client.cookies.jar))
+        # A real browser cookie jar must send the session outside /api too.
+        with patch.object(main, "run_job", return_value={"sheets": []}):
+            uploaded = self.client.post("/upload/inspect", files={"file": ("a.csv", b"A,B\n1,2")})
+        self.assertEqual(uploaded.status_code, 200, uploaded.text)
+        self.assertEqual(uploaded.headers["cache-control"], "private, no-store")
         self.assertEqual(self.client.post("/api/logout").status_code, 200)
+        self.assertEqual(self.client.post("/upload/inspect", files={"file": ("a.csv", b"A,B\n1,2")}).status_code, 401)
         self.assertIsNone(self.client.get("/api/vault").json()["user"])
         self.assertEqual(self.client.post("/api/login", json={"email":"a@example.invalid", "password":"synthetic-test-password"}).status_code,200)
 

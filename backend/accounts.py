@@ -63,8 +63,10 @@ def issue(request, db, owner):
     db.execute("INSERT INTO sessions VALUES(?,?,?)",
                (hashlib.sha256(session.encode()).digest(), owner, now+AGE))
     response = reply({"ok": True})
+    if settings.CLOUD:
+        response.delete_cookie(COOKIE, path="/api", secure=True, httponly=True, samesite="strict")
     response.set_cookie(COOKIE, session, max_age=AGE, httponly=True, samesite="strict",
-                        secure=settings.CLOUD, path="/api")
+                        secure=settings.CLOUD, path="/" if settings.CLOUD else "/api")
     return response
 
 
@@ -111,6 +113,8 @@ def logout(request: Request):
         db.execute("DELETE FROM sessions WHERE digest=?", (digest(request),))
     response = reply({"ok": True})
     response.delete_cookie(COOKIE, path="/api", secure=settings.CLOUD, httponly=True, samesite="strict")
+    if settings.CLOUD:
+        response.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="strict")
     return response
 
 
