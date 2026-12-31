@@ -8,7 +8,7 @@ replacement for these three services. The Windows edition still works locally.
 
 Follow steps 1–2 in [DEPLOY-FREE.md](DEPLOY-FREE.md) to create the Supabase Free
 database and Render Free web service from this repository. Keep the database
-connection URI and the generated signup access code private.
+connection URI private.
 
 Wait until the Render deployment is healthy. Record only its public address,
 such as `https://your-service.onrender.com`. Never use a database URI as this address.
@@ -42,10 +42,9 @@ the backend. Use the primary website address consistently.
 | `BIZINTEL_API_ORIGIN` | Netlify build environment: public Render origin |
 | `NEXT_PUBLIC_BIZINTEL_MODE=cloud` | Already supplied by `netlify.toml` |
 | `DATABASE_URL` | Render secrets only: private Supabase Session pooler URI |
-| `BIZINTEL_SIGNUP_CODE` | Render secrets only: generated registration access code |
 | `BIZINTEL_PUBLIC_URL` | Render: exact public Netlify HTTPS origin |
 
-Do not put database credentials or the signup code in `NEXT_PUBLIC_*` variables,
+Do not put database credentials in `NEXT_PUBLIC_*` variables,
 Netlify's public build output, GitHub, screenshots or chat. Supabase Auth is not
 used here; app accounts are managed by the Python backend.
 
@@ -56,9 +55,9 @@ Private API responses and uploaded results are marked no-store at the backend.
 ## 4. Check the complete website
 
 - Open Home, Data Studio, Dashboard, Forecasts and Reports directly and refresh each.
-- Register using the owner access code; sign in and sign out.
+- Register with a name, email and password; sign in and sign out.
 - Import a practice CSV/XLSX through inspection and preparation, then use its charts.
-- Save and reopen a report; confirm another invited account cannot read it.
+- Save and reopen a report; confirm another account cannot read it.
 - Export PDF/CSV and check small-screen navigation.
 - Restart Render and check that the saved report persists.
 - After the backend has slept, try an import or login and confirm the readiness

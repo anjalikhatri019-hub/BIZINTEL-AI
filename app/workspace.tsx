@@ -1151,7 +1151,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
           {modal === "Sign in" && (
             <div className="flow">
               <p>Save your datasets and reopen reports across sessions.</p>
-              {cloudBuild && <p className="sub">Cloud pilot · saved files up to 2 MB each, 50 reports and 10 MB per account. New accounts need an access code from the website owner. No email verification or password reset is provided yet.</p>}
+              {cloudBuild && <p className="sub">Cloud pilot · saved files up to 2 MB each, 50 reports and 10 MB per account. No email verification or password reset is provided yet.</p>}
               {localBuild ? (
                 <form className="flow" onSubmit={auth}>
                   {signup && (
@@ -1189,7 +1189,6 @@ export default function Workspace({ children }: { children: ReactNode }) {
                       }
                     />
                   </label>
-                  {signup && cloudBuild && <label className="field">Access code<input name="invite" type="password" required autoComplete="off" maxLength={256} placeholder="Provided by the website owner" /></label>}
                   <button className="btn primary" disabled={!!busy}>
                     {signup ? (cloudBuild ? "Create account" : "Create local account") : "Sign in"}
                   </button>

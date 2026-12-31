@@ -12,5 +12,3 @@ services:
         value: cloud
       - key: DATABASE_URL
         sync: false
-      - key: BIZINTEL_SIGNUP_CODE
-        generateValue: true

@@ -4,7 +4,7 @@ This configuration serves the website and Python API together on one Render
 service. Accounts and saved reports live in Supabase PostgreSQL, so Render
 restarts do not erase them. Your Windows edition continues to use local SQLite.
 
-This is a small, invite-only pilot. It is not an unlimited or always-on service.
+This is a small pilot with open registration. It is not an unlimited or always-on service.
 No payment or domain purchase is needed to use the supplied Render address.
 You must create your own Render and Supabase accounts; this repository contains
 no credentials and does not create either service automatically.
@@ -52,13 +52,12 @@ startup to fail rather than silently saving reports to disposable local storage.
 
 ## 3. Create your first account
 
-1. Open your service's **Environment** section in Render.
-2. Reveal/copy **BIZINTEL_SIGNUP_CODE**, which Render generated automatically.
-3. Open the website, choose **Sign in > Create an account**, and enter your name,
-   email, password and that access code.
-4. Share the code only with people you want to test the pilot. Existing users do
-   not need it to log in. Changing the code blocks new registrations with the old
-   code; it does not delete existing accounts or sessions.
+1. Open the website and choose **Sign in > Create an account**.
+2. Enter your name, email and a password of at least 10 characters.
+3. Create your account. Registration does not require an access code.
+
+Registration is public, subject to the pilot's 50-account limit and request limits.
+Existing accounts and saved reports continue to work.
 
 People can browse the homepage and try sample charts without signing in.
 Sign in to import files, save work or download server-generated PDF reports.
@@ -71,7 +70,7 @@ runs on the visitor's device and may need a separate model download.
    Dashboard, Forecasts and Reports.
 2. Save a report. Sign out, sign back in and reopen it.
 3. Restart the Render service and confirm the saved report still opens.
-4. Create a second invited account and verify it cannot see the first account's
+4. Create a second account and verify it cannot see the first account's
    reports. Check PDF/CSV exports and a phone-sized browser window.
 5. Keep exported backups of valuable work. Free hosting is intended for a pilot.
 
@@ -83,7 +82,7 @@ runs on the visitor's device and may need a separate model download.
 | Table size | 25,000 rows / 500,000 cells / 200 columns | 100,000 rows / 2 million cells / 200 columns |
 | Saved file | 2 MiB, up to 50 reports per account | 20 MiB, up to 150 reports per account |
 | Saved data budget | 10 MiB/account, 100 MiB/site | Local disk |
-| Accounts | Up to 50; owner access code required for registration | Local registration |
+| Accounts | Up to 50; public registration | Local registration |
 | Report-backup request | Up to 10 MiB, respecting saved-file/account limits | Up to 20 MiB |
 | Accounts and saved reports | Supabase PostgreSQL | Local SQLite |
 | Tally/Marg live connections and Ollama | Use exported files or the Windows edition | Available with the relevant local software |
@@ -142,7 +141,6 @@ automatically migrated. Never upload `backend/private/workspace.sqlite3` to GitH
   Never paste the connection URI into a public issue or logs.
 - **Invalid host or origin:** verify BIZINTEL_PUBLIC_URL matches the exact HTTPS
   domain used in your browser. Leave it unset for the default Render hostname.
-- **Access code rejected:** use the current BIZINTEL_SIGNUP_CODE from Render.
 - **401 when importing:** sign in first. Expired sessions require signing in again.
 - **413:** split the file or backup; cloud size limits are smaller than local limits.
 - **429:** wait and retry. The server admits one expensive/write request at a time

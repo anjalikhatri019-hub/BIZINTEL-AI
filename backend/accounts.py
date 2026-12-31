@@ -74,10 +74,6 @@ def issue(request, db, owner):
 @router.post("/signup")
 def sign(request: Request, body: dict):
     signup = request.url.path.endswith("/signup")
-    if signup and settings.CLOUD:
-        code = body.get("invite", "")
-        if not isinstance(code, str) or not settings.SIGNUP_CODE or not hmac.compare_digest(code.encode(), settings.SIGNUP_CODE.encode()):
-            return error("Enter the access code provided by the website owner.", 403)
     email = str(body.get("email", "")).strip().casefold()
     password = body.get("password", "")
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 180:

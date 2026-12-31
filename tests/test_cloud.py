@@ -9,7 +9,6 @@ from backend import accounts, cloud_guard, main, settings, storage
 
 ENTRY = {"name": "Cloud test", "kind": "report", "sheet": {
     "name": "Sales", "headers": ["Value"], "rows": [[25]]}, "config": {"value": 0}}
-INVITE = "synthetic-test-access-code"
 
 
 class CloudBehavior(unittest.TestCase):
@@ -20,7 +19,7 @@ class CloudBehavior(unittest.TestCase):
         accounts.DB = Path(self.tmp.name) / "test.sqlite3"
         self.addCleanup(setattr, accounts, "DB", self.old_db)
         self.flags = patch.multiple(settings, CLOUD=True, DATABASE_URL="postgresql://test.invalid/test",
-            PUBLIC_URL="https://localhost", SIGNUP_CODE=INVITE, MAX_DOCUMENTS=50,
+            PUBLIC_URL="https://localhost", MAX_DOCUMENTS=50,
             DOCUMENT_BYTES=2*1024*1024, BACKUP_BYTES=10*1024*1024,
             ACCOUNT_BYTES=10*1024*1024, SITE_BYTES=100*1024*1024,
             MAX_ROWS=25000, MAX_CELLS=500000)
@@ -53,10 +52,10 @@ class CloudBehavior(unittest.TestCase):
 
     def signup(self, client=None, email="a@example.invalid"):
         return (client or self.client).post("/api/signup", json={"name": "Test", "email": email,
-            "password": "synthetic-test-password", "invite": INVITE})
+            "password": "synthetic-test-password"})
 
-    def test_invitation_cookie_login_and_logout(self):
-        self.assertEqual(self.client.post("/api/signup", json={"email":"a@example.invalid"}).status_code, 403)
+    def test_open_signup_cookie_login_and_logout(self):
+        self.assertEqual(self.client.post("/api/signup", json={"email":"a@example.invalid"}).status_code, 400)
         response = self.signup()
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn("Secure", response.headers["set-cookie"])
@@ -138,8 +137,16 @@ class CloudBehavior(unittest.TestCase):
                 with storage.connect(accounts.DB): pass
         with patch.object(settings,"PUBLIC_URL","http://example.invalid"):
             with self.assertRaises(RuntimeError): settings.validate()
-        with patch.object(settings,"SIGNUP_CODE",""):
-            with self.assertRaises(RuntimeError): settings.validate()
+
+    def test_open_signup_keeps_account_limit_and_existing_login(self):
+        self.assertEqual(self.signup().status_code, 200)
+        with patch.object(settings, "MAX_ACCOUNTS", 1):
+            response = self.signup(email="second@example.invalid")
+            self.assertEqual(response.status_code, 409)
+            self.assertIn("account limit", response.json()["error"])
+            self.assertEqual(self.client.post("/api/login", json={
+                "email": "a@example.invalid", "password": "synthetic-test-password"
+            }).status_code, 200)
 
 
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "Set TEST_DATABASE_URL to a disposable PostgreSQL database")

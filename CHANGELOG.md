@@ -1,3 +1,8 @@
+# Registration update, 31 December 2026
+
+- Removed the signup access-code field and server requirement. Visitors can register with their name, email and password.
+- Retained account quotas, request limits, secure sessions and private saved reports.
+
 # 2.1 — Free cloud pilot, 31 December 2026
 
 - Added a Render Free Docker blueprint and persistent Supabase/PostgreSQL account storage alongside local SQLite.

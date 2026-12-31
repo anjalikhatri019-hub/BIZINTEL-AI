@@ -4,7 +4,6 @@ from urllib.parse import urlsplit
 
 CLOUD = os.environ.get("BIZINTEL_MODE", "local") == "cloud"
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
-SIGNUP_CODE = os.environ.get("BIZINTEL_SIGNUP_CODE", "")
 PUBLIC_URL = os.environ.get("BIZINTEL_PUBLIC_URL", "").rstrip("/")
 RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
 if not PUBLIC_URL and RENDER_HOST:
@@ -30,8 +29,6 @@ def validate():
         url = urlsplit(PUBLIC_URL)
         if url.scheme != "https" or not url.hostname or url.path or url.query or url.fragment or url.username:
             raise RuntimeError("Set BIZINTEL_PUBLIC_URL to the site's HTTPS origin, without a path.")
-        if len(SIGNUP_CODE) < 16:
-            raise RuntimeError("Set BIZINTEL_SIGNUP_CODE to at least 16 characters for this free-tier pilot.")
 
 
 def origins():
